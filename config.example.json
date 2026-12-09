@@ -1,0 +1,14 @@
+{
+  "referral_codes": [
+    "YOUR_REFERRAL_CODE"
+  ],
+  "max_per_referral": 10,
+  "auto_use_own_referral": true,
+  "api_key_name": "app",
+  "api_key_expiry_days": 90,
+  "poll_timeout_sec": 90,
+  "poll_interval_sec": 4,
+  "icloud_base_url": "https://icloud.22y.uk",
+  "icloud_token": "",
+  "global_proxy": ""
+}

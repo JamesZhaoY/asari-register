@@ -1,0 +1,12 @@
+# Local credentials, synced accounts, and sensitive tokens (NEVER commit!)
+accounts.json
+account.json
+config.json
+
+# Temporary/scratch files and downloaded chunks
+chunks/
+register_step1.ps1
+register_step2.ps1
+protocol_analysis.md
+*.log
+*.tmp

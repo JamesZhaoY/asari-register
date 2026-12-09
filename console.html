@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Asari AI 注册控制台</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #161922;
+    --panel-2: #1d2130;
+    --border: #2a3042;
+    --text: #e6e9f2;
+    --muted: #8b93a7;
+    --accent: #6366f1;
+    --accent-hover: #5254e8;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --blue: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 1380px; margin: 0 auto; padding: 22px 20px 48px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .title-wrap h1 { margin: 0; font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .title-wrap p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .status-pill {
+    font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 500;
+    background: rgba(34, 197, 94, 0.14); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3);
+  }
+  .status-pill.running {
+    background: rgba(56, 189, 248, 0.14); color: var(--blue); border-color: rgba(56, 189, 248, 0.35);
+  }
+  .stats {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px;
+  }
+  .stat-card .label { font-size: 12px; color: var(--muted); }
+  .stat-card .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+  .val.green { color: var(--green); }
+  .val.yellow { color: var(--yellow); }
+  .val.red { color: var(--red); }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input[type="text"], input[type="password"], input[type="number"], textarea {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 82px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .row > .grow { flex: 1; min-width: 150px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: background .15s, border-color .15s, opacity .15s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: #262c3f; border-color: #3d4660; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-blue { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.4); color: #7dd3fc; }
+  .btn-blue:hover:not(:disabled) { background: rgba(56, 189, 248, 0.28); }
+  .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+  .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 6px; }
+
+  .hint { font-size: 11.5px; color: var(--muted); margin: 5px 0 0; }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .ref-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .ref-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 10px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .ref-chip.full { border-color: rgba(239, 68, 68, 0.45); opacity: 0.65; }
+  .ref-chip .quota { font-weight: 700; color: var(--green); }
+  .ref-chip.full .quota { color: var(--red); }
+  .ref-chip .src { font-size: 10.5px; color: var(--muted); font-family: sans-serif; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { background: var(--panel-2); color: var(--muted); font-weight: 600; font-size: 11.5px; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+  .truncate { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .b-done { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+  .b-pending { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+  .b-registering, .b-verifying { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+  .b-failed { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+  .logs {
+    background: #0b0d12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; height: 210px; overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px;
+  }
+  .log-line { margin-bottom: 4px; word-break: break-all; }
+  .log-time { color: #64748b; margin-right: 8px; }
+  .log-info { color: #cbd5e1; }
+  .log-success { color: #4ade80; }
+  .log-warn { color: #facc15; }
+  .log-error { color: #f87171; }
+
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text); margin-top: 8px; cursor: pointer; }
+  .checkbox-row input { width: auto; accent-color: var(--accent); }
+
+  .toast {
+    position: fixed; right: 20px; bottom: 20px; background: #262c3f; color: #fff;
+    border: 1px solid #3d4660; padding: 10px 16px; border-radius: 8px; font-size: 13px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity .2s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-wrap">
+      <h1>Asari AI 注册控制台 <span id="runStatus" class="status-pill">空闲</span></h1>
+      <p>本地数据：<code>d:\workspace\asari-signup\accounts.json</code> · 每邀请码上限 10 个 · 注册后自动记录自身邀请码并创建 <code>app</code> API Key</p>
+    </div>
+    <div class="row" style="align-items: center;">
+      <div style="display:flex; align-items:center; gap:6px; background:var(--panel); border:1px solid var(--border); padding:4px 10px; border-radius:8px;">
+        <span style="font-size:12px; color:var(--muted); white-space:nowrap;">注册数量</span>
+        <input id="runLimit" type="number" min="0" placeholder="全部" style="width:76px; padding:5px 8px; text-align:center;" title="留空或填 0 表示注册全部待处理账号" />
+      </div>
+      <button id="btnStartAll" class="btn btn-primary" onclick="startAll()">▶ 开始注册</button>
+      <button id="btnStop" class="btn btn-danger" onclick="stopRun()" disabled>■ 停止</button>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-card"><div class="label">总账号数</div><div id="stTotal" class="val">0</div></div>
+    <div class="stat-card"><div class="label">已完成（含 API Key）</div><div id="stDone" class="val green">0</div></div>
+    <div class="stat-card"><div class="label">待注册 / 进行中</div><div id="stPending" class="val yellow">0</div></div>
+    <div class="stat-card"><div class="label">失败</div><div id="stFailed" class="val red">0</div></div>
+    <div class="stat-card"><div class="label">账号总余额 (USD)</div><div id="stBalance" class="val green">$0.00</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>同步与导入邮箱</span>
+        <label class="btn btn-sm" style="margin:0; cursor:pointer;">
+          📁 文件导入 (.txt/.csv/.json)
+          <input id="fileInput" type="file" accept=".txt,.csv,.json" style="display:none;" onchange="handleFile(this)" />
+        </label>
+      </h2>
+
+      <!-- icloud.22y.uk Sync -->
+      <div style="background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.22); border-radius: 9px; padding: 12px; margin-bottom: 12px;">
+        <div class="row">
+          <div class="grow" style="flex: 1.1;">
+            <label>icloud.22y.uk 服务地址</label>
+            <input id="icBaseUrl" type="text" value="https://icloud.22y.uk" />
+          </div>
+          <div class="grow" style="flex: 1.5;">
+            <label>API Token <span id="icTokenBadge" style="color:var(--green);"></span></label>
+            <input id="icToken" type="password" placeholder="粘贴 icloud.22y.uk API Token（留空使用已保存）" />
+          </div>
+          <button id="btnSync" class="btn btn-blue" onclick="syncIcloud()">🔄 同步邮箱</button>
+        </div>
+        <div class="hint">自动拉取 <code>/api/accounts</code> 下所有启用状态的 iCloud 别名与取件地址并去重导入。</div>
+      </div>
+
+      <!-- Manual Single + Bulk -->
+      <div class="row" style="margin-bottom: 10px;">
+        <div class="grow">
+          <label>单条邮箱</label>
+          <input id="singleEmail" type="text" placeholder="example@icloud.com" />
+        </div>
+        <div class="grow" style="flex: 1.5;">
+          <label>取件地址</label>
+          <input id="singlePickup" type="text" placeholder="https://icloud.22y.uk/api/pickup/..." />
+        </div>
+        <button class="btn" onclick="importSingle()">+ 添加</button>
+      </div>
+      <label>批量粘贴导入（支持逗号 / 空格 / <code>|</code> / <code>----</code> 或 JSON）</label>
+      <textarea id="bulkInput" placeholder="user1@icloud.com,https://icloud.22y.uk/api/pickup/xxxx"></textarea>
+      <div class="row" style="margin-top: 8px; justify-content: flex-end;">
+        <button class="btn btn-sm" onclick="document.getElementById('bulkInput').value=''">清空</button>
+        <button class="btn btn-primary btn-sm" onclick="importBulk()">批量导入</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>邀请码配额（每码上限 10 个）与日志</h2>
+      <div class="row" style="margin-bottom: 10px;">
+        <div class="grow" style="flex: 2.2;">
+          <label>全局代理（支持 <code>socks5h://</code>、<code>socks5://</code>、<code>http://</code>，留空直连）</label>
+          <input id="cfgProxy" type="text" placeholder="socks5h://127.0.0.1:1080 或 socks5h://user:pass@host:port" />
+        </div>
+        <button id="btnTestProxy" class="btn btn-blue" onclick="testProxy()">测试代理</button>
+        <button class="btn" onclick="saveConfig()">保存</button>
+      </div>
+      <div class="row" style="margin-bottom: 8px;">
+        <div class="grow" style="flex: 2;">
+          <label>邀请码池（逗号或换行分隔，支持完整 signup?ref= 链接）</label>
+          <input id="cfgRefs" type="text" value="J2AnFvdVonEOGOlX" />
+        </div>
+        <div style="width: 78px;">
+          <label>每码上限</label>
+          <input id="cfgMaxRef" type="number" value="10" min="1" max="10" />
+        </div>
+        <div style="width: 82px;">
+          <label>Key 名称</label>
+          <input id="cfgKeyName" type="text" value="app" />
+        </div>
+      </div>
+      <label class="checkbox-row">
+        <input id="cfgAutoOwn" type="checkbox" checked />
+        <span>当前邀请码用满 10 个后，自动使用已注册账号的新邀请码继续注册</span>
+      </label>
+      <div id="refPool" class="ref-pool"></div>
+
+      <div class="divider"></div>
+      <div class="toolbar" style="margin-bottom: 6px;">
+        <span style="font-size:12px; color:var(--muted);">实时运行日志</span>
+        <button class="btn btn-sm" onclick="clearLogs()">清空日志</button>
+      </div>
+      <div id="logBox" class="logs"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="row" style="align-items:center;">
+        <h2 style="margin:0;">账号与 API Key 列表</h2>
+        <select id="filterStatus" onchange="if(lastState) render(lastState)" style="background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:12px;">
+          <option value="all">全部状态</option>
+          <option value="done">已完成</option>
+          <option value="pending">待注册</option>
+          <option value="failed">失败</option>
+        </select>
+        <input id="filterSearch" type="text" placeholder="搜索邮箱 / 邀请码..." oninput="if(lastState) render(lastState)" style="width:180px; padding:4px 8px; font-size:12px;" />
+      </div>
+      <div class="row">
+        <button id="btnRefreshBal" class="btn btn-sm btn-blue" onclick="refreshBalances()">💰 刷新全部余额</button>
+        <button class="btn btn-sm" onclick="toggleSecrets()">👁 显示/隐藏密码与 Key</button>
+        <button class="btn btn-sm" onclick="window.location='/api/export?format=txt'">导出 TXT</button>
+        <button class="btn btn-sm" onclick="window.location='/api/export?format=csv'">导出 CSV</button>
+        <button class="btn btn-sm" onclick="window.location='/api/export?format=json'">导出 JSON</button>
+        <button class="btn btn-sm btn-danger" onclick="clearFailed()">清理失败项</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>邮箱</th>
+            <th>密码</th>
+            <th>余额</th>
+            <th>注册所用邀请码</th>
+            <th>本账号邀请码</th>
+            <th>API Key (app)</th>
+            <th>状态 / 说明</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="accBody">
+          <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let showSecrets = false;
+let cfgLoaded = false;
+let lastState = null;
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function copyText(text, label) {
+  navigator.clipboard.writeText(text).then(() => toast('已复制 ' + label)).catch(() => toast('复制失败'));
+}
+
+function toggleSecrets() {
+  showSecrets = !showSecrets;
+  if (lastState) render(lastState);
+}
+
+function statusBadge(st) {
+  const map = {
+    done: ['已完成', 'b-done'],
+    pending: ['待注册', 'b-pending'],
+    registering: ['注册中', 'b-registering'],
+    verifying: ['等待取件验证', 'b-verifying'],
+    failed: ['失败', 'b-failed']
+  };
+  const [label, cls] = map[st] || [st || '未知', 'b-pending'];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function render(data) {
+  lastState = data;
+  const runEl = document.getElementById('runStatus');
+  runEl.textContent = data.running ? (data.stop_requested ? '正在停止...' : '运行中') : '空闲';
+  runEl.className = 'status-pill' + (data.running ? ' running' : '');
+  document.getElementById('btnStartAll').disabled = data.running;
+  document.getElementById('btnStop').disabled = !data.running;
+
+  document.getElementById('icTokenBadge').textContent = data.has_icloud_token ? '(已保存 Token)' : '';
+
+  if (!cfgLoaded) {
+    document.getElementById('cfgRefs').value = (data.referral_codes || ['J2AnFvdVonEOGOlX']).join(', ');
+    document.getElementById('cfgMaxRef').value = data.max_per_referral || 10;
+    document.getElementById('cfgKeyName').value = data.api_key_name || 'app';
+    document.getElementById('cfgAutoOwn').checked = data.auto_use_own_referral !== false;
+    document.getElementById('icBaseUrl').value = data.icloud_base_url || 'https://icloud.22y.uk';
+    document.getElementById('cfgProxy').value = data.global_proxy || '';
+    cfgLoaded = true;
+  }
+
+  // Render referral quota chips
+  const refStats = Array.isArray(data.referral_stats) ? data.referral_stats : [];
+  const refPoolEl = document.getElementById('refPool');
+  refPoolEl.innerHTML = refStats.map(r => {
+    const full = r.used >= r.max;
+    const tag = r.source === 'configured' ? '配置' : '账号自带';
+    return `<span class="ref-chip ${full ? 'full' : ''}" title="来源: ${esc(r.source)}">
+      <span>${esc(r.code)}</span>
+      <span class="quota">${r.used}/${r.max}</span>
+      <span class="src">${tag}</span>
+    </span>`;
+  }).join('') || '<span class="hint">暂无可用邀请码</span>';
+
+  const accs = Array.isArray(data.accounts) ? data.accounts : [];
+  const done = accs.filter(a => a.status === 'done').length;
+  const failed = accs.filter(a => a.status === 'failed').length;
+  const pending = accs.length - done - failed;
+  const totalBal = accs.reduce((sum, a) => sum + (typeof a.balance_usd === 'number' ? a.balance_usd : 0), 0);
+
+  document.getElementById('stTotal').textContent = accs.length;
+  document.getElementById('stDone').textContent = done;
+  document.getElementById('stPending').textContent = pending;
+  document.getElementById('stFailed').textContent = failed;
+  document.getElementById('stBalance').textContent = '$' + totalBal.toFixed(2);
+
+  const fStatus = document.getElementById('filterStatus').value;
+  const fSearch = document.getElementById('filterSearch').value.trim().toLowerCase();
+  const filtered = accs.filter(a => {
+    if (fStatus !== 'all' && a.status !== fStatus) return false;
+    if (fSearch) {
+      const hay = `${a.email || ''} ${a.referral_code || ''} ${a.own_referral_code || ''}`.toLowerCase();
+      if (!hay.includes(fSearch)) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById('accBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">暂无匹配的账号记录。</td></tr>';
+  } else {
+    tbody.innerHTML = filtered.map(a => {
+      const pwdText = a.password ? (showSecrets ? esc(a.password) : '••••••••••') : '<span style="color:var(--muted)">待生成</span>';
+      const pwdBtn = a.password ? `<button class="btn btn-sm" style="margin-left:4px;" onclick="copyText('${esc(a.password)}','密码')">复制</button>` : '';
+
+      const balHtml = (typeof a.balance_usd === 'number')
+        ? `<span style="color:${a.balance_usd > 0 ? 'var(--green)' : 'var(--text)'}; font-weight:600;">$${a.balance_usd.toFixed(2)}</span>`
+        : '<span style="color:var(--muted)">-</span>';
+      const balBtn = a.status === 'done'
+        ? `<button class="btn btn-sm" style="margin-left:4px;" onclick="refreshBalances('${esc(a.id)}')" title="刷新该账号余额">↻</button>`
+        : '';
+
+      const ownRef = a.own_referral_code
+        ? `<span>${esc(a.own_referral_code)}</span><button class="btn btn-sm" style="margin-left:4px;" onclick="copyText('${esc(a.own_referral_code)}','邀请码')">复制</button>`
+        : '<span style="color:var(--muted)">-</span>';
+
+      const keyVal = a.api_key
+        ? `<span>${showSecrets ? esc(a.api_key) : esc(a.api_key.slice(0, 8) + '••••••')}</span><button class="btn btn-sm" style="margin-left:4px;" onclick="copyText('${esc(a.api_key)}','API Key')">复制</button>`
+        : '<span style="color:var(--muted)">-</span>';
+
+      const canRun = !data.running && a.status !== 'done';
+      return `<tr>
+        <td class="mono">${esc(a.email)}</td>
+        <td class="mono" style="white-space:nowrap;">${pwdText}${pwdBtn}</td>
+        <td class="mono" style="white-space:nowrap;">${balHtml}${balBtn}</td>
+        <td class="mono">${esc(a.referral_code || '-')}</td>
+        <td class="mono" style="white-space:nowrap;">${ownRef}</td>
+        <td class="mono" style="white-space:nowrap;">${keyVal}</td>
+        <td>
+          ${statusBadge(a.status)}
+          <div style="font-size:11px; color:var(--muted); margin-top:2px; max-width:220px; word-break:break-word;">${esc(a.message || '')}</div>
+        </td>
+        <td style="white-space:nowrap;">
+          ${a.status !== 'done' ? `<button class="btn btn-sm btn-primary" ${canRun ? '' : 'disabled'} onclick="startOne('${esc(a.id)}')">${a.status === 'failed' ? '重试' : '注册'}</button>` : ''}
+          <button class="btn btn-sm btn-danger" ${data.running ? 'disabled' : ''} onclick="deleteOne('${esc(a.id)}')">删除</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  const logBox = document.getElementById('logBox');
+  const logs = Array.isArray(data.logs) ? data.logs : [];
+  const atBottom = logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight < 40;
+  logBox.innerHTML = logs.map(l => `<div class="log-line log-${esc(l.level)}"><span class="log-time">[${esc(l.time)}]</span>${esc(l.message)}</div>`).join('');
+  if (atBottom) logBox.scrollTop = logBox.scrollHeight;
+}
+
+async function fetchState() {
+  try {
+    const r = await fetch('/api/state');
+    if (r.ok) render(await r.json());
+  } catch {}
+}
+
+async function syncIcloud() {
+  const btn = document.getElementById('btnSync');
+  btn.disabled = true;
+  btn.textContent = '同步中...';
+  try {
+    const base_url = document.getElementById('icBaseUrl').value.trim();
+    const token = document.getElementById('icToken').value.trim();
+    const r = await fetch('/api/sync-icloud', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ base_url, token })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) {
+      toast(d.error || '同步失败，请检查 Token');
+    } else {
+      document.getElementById('icToken').value = '';
+      toast(`同步成功：扫描 ${d.icloud_accounts} 个账号 / ${d.total_aliases} 个别名，新增 ${d.added} 条，跳过重复 ${d.skipped} 条`);
+    }
+  } catch (e) {
+    toast('同步请求失败: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 同步邮箱';
+    fetchState();
+  }
+}
+
+async function importSingle() {
+  const email = document.getElementById('singleEmail').value.trim();
+  const pickup = document.getElementById('singlePickup').value.trim();
+  if (!email || !pickup) return toast('请填写邮箱和取件地址');
+  const r = await fetch('/api/import', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ text: `${email},${pickup}` })
+  });
+  const d = await r.json();
+  if (d.added > 0) {
+    document.getElementById('singleEmail').value = '';
+    document.getElementById('singlePickup').value = '';
+    toast('已添加 1 条账号');
+  } else {
+    toast(d.skipped > 0 ? '该邮箱已存在' : '格式不正确');
+  }
+  fetchState();
+}
+
+async function importBulk() {
+  const text = document.getElementById('bulkInput').value;
+  if (!text.trim()) return toast('请先粘贴要导入的内容');
+  const r = await fetch('/api/import', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ text })
+  });
+  const d = await r.json();
+  toast(`导入完成：新增 ${d.added} 条，跳过重复 ${d.skipped} 条`);
+  if (d.added > 0) document.getElementById('bulkInput').value = '';
+  fetchState();
+}
+
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const r = await fetch('/api/import', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text: reader.result })
+    });
+    const d = await r.json();
+    toast(`文件导入完成：新增 ${d.added} 条，跳过重复 ${d.skipped} 条`);
+    input.value = '';
+    fetchState();
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+async function testProxy() {
+  const btn = document.getElementById('btnTestProxy');
+  btn.disabled = true;
+  btn.textContent = '测试中...';
+  try {
+    const global_proxy = document.getElementById('cfgProxy').value.trim();
+    const r = await fetch('/api/proxy/test', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ global_proxy })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      toast(`代理连通！出口 IP: ${d.ip} (${d.ms}ms)`);
+    } else {
+      toast('代理测试失败: ' + (d.error || '未知错误'));
+    }
+  } catch (e) {
+    toast('代理测试异常: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '测试代理';
+    fetchState();
+  }
+}
+
+async function saveConfig() {
+  const referral_codes = document.getElementById('cfgRefs').value.trim();
+  const max_per_referral = Number(document.getElementById('cfgMaxRef').value) || 10;
+  const api_key_name = document.getElementById('cfgKeyName').value.trim() || 'app';
+  const auto_use_own_referral = document.getElementById('cfgAutoOwn').checked;
+  const global_proxy = document.getElementById('cfgProxy').value.trim();
+  const r = await fetch('/api/config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ referral_codes, max_per_referral, api_key_name, auto_use_own_referral, global_proxy })
+  });
+  const d = await r.json();
+  document.getElementById('cfgRefs').value = (d.referral_codes || []).join(', ');
+  toast('配置已保存');
+  fetchState();
+}
+
+async function startAll() {
+  await saveConfig();
+  const limitVal = Number(document.getElementById('runLimit').value) || 0;
+  await fetch('/api/start', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ limit: limitVal })
+  });
+  toast(limitVal > 0 ? `已启动注册任务（本次最多 ${limitVal} 个）` : '已启动批量注册任务（全部待处理）');
+  fetchState();
+}
+
+async function startOne(id) {
+  await saveConfig();
+  await fetch('/api/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ ids: [id] }) });
+  toast('已启动单条注册');
+  fetchState();
+}
+
+async function stopRun() {
+  await fetch('/api/stop', { method: 'POST' });
+  toast('已发送停止信号');
+  fetchState();
+}
+
+async function deleteOne(id) {
+  await fetch('/api/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+  fetchState();
+}
+
+async function clearFailed() {
+  await fetch('/api/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ mode: 'failed' }) });
+  toast('已清理失败项');
+  fetchState();
+}
+
+async function refreshBalances(id) {
+  const btn = document.getElementById('btnRefreshBal');
+  btn.disabled = true;
+  btn.textContent = '刷新中...';
+  try {
+    const r = await fetch('/api/balance/refresh', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(id ? { id } : {})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      toast(`余额刷新完成：成功 ${d.updated} 个` + (d.failed ? `，失败 ${d.failed} 个` : ''));
+    } else {
+      toast('刷新失败: ' + (d.error || '未知错误'));
+    }
+  } catch (e) {
+    toast('刷新异常: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💰 刷新全部余额';
+    fetchState();
+  }
+}
+
+async function clearLogs() {
+  await fetch('/api/logs/clear', { method: 'POST' });
+  fetchState();
+}
+
+fetchState();
+setInterval(fetchState, 1500);
+</script>
+</body>
+</html>
