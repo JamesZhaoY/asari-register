@@ -10,5 +10,6 @@
   "poll_interval_sec": 4,
   "icloud_base_url": "https://icloud.22y.uk",
   "icloud_token": "",
-  "global_proxy": ""
+  "global_proxy": "",
+  "concurrency": 1
 }

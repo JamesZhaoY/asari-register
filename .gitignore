@@ -3,6 +3,13 @@ accounts.json
 account.json
 config.json
 
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+
 # Temporary/scratch files and downloaded chunks
 chunks/
 register_step1.ps1
